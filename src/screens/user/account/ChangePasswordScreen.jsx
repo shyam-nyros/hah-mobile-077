@@ -7,6 +7,7 @@ import {
   Image,
   TextInput,
   SafeAreaView,
+  Alert,
 } from 'react-native';
 import React, {useState} from 'react';
 import tw from 'twrnc';
@@ -14,6 +15,8 @@ import * as yup from 'yup';
 import showToast from '../../../utils/toast/showToast';
 import {Formik} from 'formik';
 import {useChangePasswordFromProfileAPIMutation} from '../../../features/auth/authApiSlice';
+import {useDispatch} from 'react-redux';
+import {replaceToken} from '../../../features/auth/authSlice';
 import LoadingSpinner from '../../../components/LoadingSpinner';
 
 // Define the validation schema using yup
@@ -41,20 +44,53 @@ const validationSchema = yup.object().shape({
 const ChangePasswordScreen = ({navigation}) => {
   const [changePasswordFromProfileAPI, {isLoading, isError}] =
     useChangePasswordFromProfileAPIMutation();
+  const dispatch = useDispatch();
 
   const [showCurrentPassword, setShowCurrentPassword] = useState(true);
   const [showPassword, setShowPassword] = useState(true);
   const [showConfirmPassword, setShowConfirmPassword] = useState(true);
 
+  // Asks whether to sign out other devices: resolves true (Yes), false (No)
+  // or null (Cancel - don't change the password)
+  const askLogoutOtherDevices = () =>
+    new Promise(resolve => {
+      Alert.alert(
+        'Log out of other devices?',
+        'Your password will be changed. Do you also want to log out of your account on all other devices (phones and browsers)? You will stay logged in on this device.',
+        [
+          {text: 'Cancel', style: 'cancel', onPress: () => resolve(null)},
+          {text: 'No', onPress: () => resolve(false)},
+          {text: 'Yes, log out', style: 'destructive', onPress: () => resolve(true)},
+        ],
+        {cancelable: true, onDismiss: () => resolve(null)},
+      );
+    });
+
   const handleChangePassword = async (values, {setSubmitting, resetForm}) => {
+    const logout_other_devices = await askLogoutOtherDevices();
+    if (logout_other_devices === null) {
+      setSubmitting(false);
+      return;
+    }
     try {
       const response = await changePasswordFromProfileAPI({
         current_password: values.currentpassword,
         new_password: values.password,
+        logout_other_devices,
       }).unwrap();
 
+      // Other devices were signed out; keep this one signed in
+      if (response?.token) {
+        dispatch(replaceToken({token: response.token}));
+      }
+
       resetForm();
-      showToast('success', response?.msg);
+      showToast(
+        'success',
+        logout_other_devices
+          ? 'Password updated. You have been logged out of all other devices.'
+          : response?.msg,
+      );
       navigation.replace('Dashboard');
     } catch (error) {
       showToast('error', error?.data?.msg);

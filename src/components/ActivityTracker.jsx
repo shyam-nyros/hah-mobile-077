@@ -12,12 +12,16 @@ import {startActivity, stopActivity} from '../utils/userActivity';
 const ActivityTracker = () => {
   const {isLoggedIn, token} = useSelector(state => state.auth);
   const firstRun = useRef(true);
+  // A new token while already logged in (password change) is not a login
+  const wasLoggedIn = useRef(false);
 
   useEffect(() => {
     if (isLoggedIn && token) {
-      startActivity(token, {isLogin: !firstRun.current});
+      startActivity(token, {isLogin: !firstRun.current && !wasLoggedIn.current});
+      wasLoggedIn.current = true;
     } else {
       stopActivity({logout: true});
+      wasLoggedIn.current = false;
     }
     firstRun.current = false;
   }, [isLoggedIn, token]);

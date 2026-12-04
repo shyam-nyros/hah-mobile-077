@@ -1,5 +1,6 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import socket from '../../socket/socket';
+import {endServerSession} from '../../utils/endServerSession';
 
 const initialState = {
   currentUserId: null,
@@ -95,6 +96,13 @@ const authSlice = createSlice({
       state.isLoggedIn = true;
       state.token = action.payload.token;
     },
+    // New token after a password change (the old one is no longer accepted).
+    // The socket is reconnected so its reconnects use the new token.
+    replaceToken: (state, action) => {
+      state.token = action.payload.token;
+      socket.disconnect();
+      socket.initialize(action.payload.token);
+    },
     setUserInfo: (state, action) => {
       state.currentUserId = action.payload._id;
       state.firstName = action.payload.first_name;
@@ -144,6 +152,7 @@ const authSlice = createSlice({
 
     logout: (state, action) => {
       socket.disconnect();
+      endServerSession(state.token);
       return {
         ...initialState, // reset the entire user state on logout
         isInstalled: state.isInstalled, // Keep the isInstalled flag
@@ -278,6 +287,7 @@ export const {
   verifyOtp,
   userIntro,
   login,
+  replaceToken,
   logout,
   setUserInfo,
   updateUserNameFromProfile,

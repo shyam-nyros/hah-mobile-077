@@ -523,6 +523,18 @@ export const authAPISlice = rootApiSlice.injectEndpoints({
       }),
       providesTags: ['Referral'],
     }),
+
+    // Logged-in Devices (Account screen)
+    getLoggedInDevicesAPI: builder.query({
+      query: () => ({url: `${AUTH_ENDPOINT}/sessions`}),
+      keepUnusedDataFor: 0,
+    }),
+    logoutDeviceAPI: builder.mutation({
+      query: id => ({url: `${AUTH_ENDPOINT}/sessions/${id}`, method: 'DELETE'}),
+    }),
+    logoutOtherDevicesAPI: builder.mutation({
+      query: () => ({url: `${AUTH_ENDPOINT}/sessions`, method: 'DELETE'}),
+    }),
   }),
 });
 
@@ -538,6 +550,9 @@ export const {
   useForgotPasswordAPIMutation,
   useResetPasswordAPIMutation,
   useChangePasswordFromProfileAPIMutation,
+  useGetLoggedInDevicesAPIQuery,
+  useLogoutDeviceAPIMutation,
+  useLogoutOtherDevicesAPIMutation,
   useUpdateUserAPIMutation,
   useUpdateCurrentChurchOfTheUserMutation,
   useUserFollowedChurchesAPIQuery,

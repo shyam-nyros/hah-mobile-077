@@ -1,6 +1,7 @@
 import {createApi, fetchBaseQuery} from '@reduxjs/toolkit/query/react';
 import {logout} from '../features/auth/authSlice';
 import showToast from '../utils/toast/showToast';
+import {DEVICE_HEADERS} from '../utils/endServerSession';
 
 // Also used by utils/userActivity.js, which posts outside RTK Query
 export const API_BASE_URL = 'https://www.heavenathand.org:3002';
@@ -15,6 +16,12 @@ const baseQuery = fetchBaseQuery({
     if (token) {
       headers.set('Authorization', `Bearer ${token}`);
     }
+    // Shown in Account > Logged-in Devices
+    Object.entries(DEVICE_HEADERS).forEach(([name, value]) => {
+      if (value && !headers.has(name)) {
+        headers.set(name, value);
+      }
+    });
     return headers;
   },
 });

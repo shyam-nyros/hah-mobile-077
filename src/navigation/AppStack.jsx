@@ -49,6 +49,7 @@ import PrayerCampaign from '../campaign/PrayerCampaign';
 import PrivacyPolicy from '../screens/signup/PrivacyPolicy';
 import Guidelines from '../screens/fellowship/Guidelines';
 import BlockedUsersList from '../screens/user/account/BlockedUsersList';
+import LoggedInDevicesScreen from '../screens/user/account/LoggedInDevicesScreen';
 import ReferralScreen from '../screens/user/account/ReferralScreen';
 import PendingRequestList from '../components/homenotification/PendingRequestList';
 import LiveActivitiesDetailsScreen from '../components/liveactivities/liveactivitiesdetails';
@@ -98,6 +99,7 @@ const AppStack = () => {
       <Stack.Screen name="Account" component={AccountScreen} />
       <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
       <Stack.Screen name="BlockedUsers" component={BlockedUsersList} />
+      <Stack.Screen name="LoggedInDevices" component={LoggedInDevicesScreen} />
       <Stack.Screen name="Referral" component={ReferralScreen} />
       <Stack.Screen name="CurrentChurch" component={CurrentChurchScreen} />
       <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
