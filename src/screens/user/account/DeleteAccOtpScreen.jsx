@@ -8,6 +8,7 @@ import {
   Pressable,
   SafeAreaView,
   KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -66,9 +67,7 @@ const DeleteAccOtpScreen = ({route, navigation}) => {
       navigation.navigate('Signin');
       showToast(
         'success',
-        response?.deletion_scheduled_for
-          ? 'Account scheduled for deletion. Log in within 30 days to cancel.'
-          : 'Account Deleted',
+        'Account deleted. Log in again at any time to restore it.',
       );
     } catch (error) {
  

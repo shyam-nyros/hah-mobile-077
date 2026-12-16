@@ -32,6 +32,7 @@ import {GoogleSignin} from '@react-native-google-signin/google-signin';
 import appleAuth from '@invertase/react-native-apple-authentication';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import showToast from '../../utils/toast/showToast';
+import {openAccountRestore} from '../../utils/accountRestore';
 import {login, userIntro} from '../../features/auth/authSlice';
 
 /* ================= VALIDATION ================= */
@@ -114,6 +115,9 @@ const SignupScreen = ({navigation, route}) => {
         'error',
         error?.data?.msg || 'Signup failed. Please try again.',
       );
+      if (error?.data?.account_deleted) {
+        navigation.navigate('Signin');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -147,6 +151,10 @@ const SignupScreen = ({navigation, route}) => {
 
       const response = await googleSignupAPI(payload).unwrap();
 
+      if (openAccountRestore(navigation, response, payload.email)) {
+        return;
+      }
+
       batch(() => {
         dispatch(login({token: response.token}));
         dispatch(userIntro());
@@ -170,6 +178,11 @@ const SignupScreen = ({navigation, route}) => {
             provider: 'google',
           };
           const loginResponse = await googleLoginAPI(loginPayload).unwrap();
+          if (
+            openAccountRestore(navigation, loginResponse, loginPayload.email)
+          ) {
+            return;
+          }
           batch(() => {
             dispatch(login({token: loginResponse.token}));
             dispatch(userIntro());
@@ -187,7 +200,7 @@ const SignupScreen = ({navigation, route}) => {
     } finally {
       setIsGoogleLoading(false);
     }
-  }, [googleSignupAPI, googleLoginAPI, dispatch]);
+  }, [googleSignupAPI, googleLoginAPI, dispatch, navigation]);
 
   const handleAppleSignup = useCallback(async () => {
     if (Platform.OS !== 'ios') {
@@ -254,6 +267,10 @@ const SignupScreen = ({navigation, route}) => {
         }
       }
 
+      if (openAccountRestore(navigation, response, payload.email)) {
+        return;
+      }
+
       batch(() => {
         dispatch(login({token: response.token}));
         dispatch(userIntro());
@@ -265,7 +282,7 @@ const SignupScreen = ({navigation, route}) => {
     } finally {
       setIsAppleLoading(false);
     }
-  }, [appleSignupAPI, appleLoginAPI, dispatch]);
+  }, [appleSignupAPI, appleLoginAPI, dispatch, navigation]);
 
   return (
     <KeyboardAwareScrollView contentContainerStyle={styles.screenWrapper}>

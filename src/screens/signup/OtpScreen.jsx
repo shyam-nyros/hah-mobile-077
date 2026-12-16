@@ -39,7 +39,8 @@ const formatTime = seconds => {
 
 const OtpScreen = ({route, navigation}) => {
   const params = route?.params ?? {};
-  const {email = '', token: signupToken = ''} = params;
+  // restoreAccount: opened by openAccountRestore for a deleted account
+  const {email = '', token: signupToken = '', restoreAccount = false} = params;
   const dispatch = useDispatch();
 
   const [verifyOtpAPI, {isLoading}] = useVerifyOtpAPIMutation();
@@ -76,7 +77,10 @@ const OtpScreen = ({route, navigation}) => {
     try {
       const otpResponse = await verifyOtpAPI({email, otp: value}).unwrap();
       const tokenToUse = otpResponse.token || signupToken;
-      await verifyUserAPI({email}).unwrap();
+      // Finishes a new signup; a restored account has its own state already
+      if (!otpResponse.account_restored) {
+        await verifyUserAPI({email}).unwrap();
+      }
       batch(() => {
         dispatch(login({token: tokenToUse}));
         dispatch(userIntro());
@@ -97,7 +101,7 @@ const OtpScreen = ({route, navigation}) => {
       setCounter(60);
       showToast('success', response.msg);
     } catch (error) {
-      showToast('error', error?.data || error.error);
+      showToast('error', error?.data?.msg || 'Failed to resend the code.');
     }
   };
 
@@ -122,11 +126,13 @@ const OtpScreen = ({route, navigation}) => {
             <Icons.ChevronLeftIcon size={22} color="#FFFFFF" />
           </TouchableOpacity>
         </SafeAreaView> */}
-        <Text style={styles.heroTitle}>Verify Your Email</Text>
+        <Text style={styles.heroTitle}>
+          {restoreAccount ? 'Restore Your Account' : 'Verify Your Email'}
+        </Text>
         <Text style={styles.heroSubtitle}>
           {'Enter the code sent to your email\n'}
           <Text style={styles.heroEmail}>{email || 'your email'}</Text>
-          {' to continue.'}
+          {restoreAccount ? ' to get your account back.' : ' to continue.'}
         </Text>
       </LinearGradient>
 

@@ -100,8 +100,9 @@ const DeleteAccount = () => {
 
           <Text
             style={tw`text-[14px] text-center text-[#ff3838] opacity-70 mt-2`}>
-            Your account will be permanently deleted after 30 days. Log in
-            again within 30 days to cancel the deletion.
+            Your profile will be hidden, and your posts, comments and messages
+            will show as "Deleted User". Log in again at any time to restore
+            your account.
           </Text>
         </View>
 

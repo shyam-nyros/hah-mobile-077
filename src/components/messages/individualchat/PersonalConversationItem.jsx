@@ -13,7 +13,11 @@ const PersonalConversationItem = React.memo(({chatInfo}) => {
   const navigation = useNavigation();
 
   const handleNavigation = () => {
-    if (chatInfo?.relationStatus?.buttonState === 'remove') {
+    // A deleted user has no profile to open, only the old messages
+    if (
+      chatInfo?.oppositeUserDetails?.is_deleted ||
+      chatInfo?.relationStatus?.buttonState === 'remove'
+    ) {
       
       navigation.navigate('Chat', {
         conversationId: chatInfo._id,

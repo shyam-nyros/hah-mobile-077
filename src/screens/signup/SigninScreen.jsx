@@ -30,6 +30,7 @@ import {
 import {login, userIntro} from '../../features/auth/authSlice';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import showToast from '../../utils/toast/showToast';
+import {openAccountRestore} from '../../utils/accountRestore';
 import {GoogleSignin} from '@react-native-google-signin/google-signin';
 import auth from '@react-native-firebase/auth';
 import appleAuth from '@invertase/react-native-apple-authentication';
@@ -86,6 +87,10 @@ const SigninScreen = ({navigation}) => {
         email: normalizedEmail,
         password: values.password,
       }).unwrap();
+
+      if (openAccountRestore(navigation, response, normalizedEmail)) {
+        return;
+      }
 
       if (response.otpVerified === false) {
         // Account exists but email was never verified.
@@ -156,6 +161,10 @@ const SigninScreen = ({navigation}) => {
         }
       }
 
+      if (openAccountRestore(navigation, response, payload.email)) {
+        return;
+      }
+
       batch(() => {
         dispatch(login({token: response.token}));
         dispatch(userIntro());
@@ -167,7 +176,7 @@ const SigninScreen = ({navigation}) => {
         error?.data?.msg || error?.message || 'Google sign-in failed',
       );
     }
-  }, [dispatch]);
+  }, [dispatch, navigation]);
 
   const handleAppleSignin = useCallback(async () => {
     if (Platform.OS !== 'ios') {
@@ -243,6 +252,10 @@ const SigninScreen = ({navigation}) => {
         }
       }
 
+      if (openAccountRestore(navigation, response, payload.email)) {
+        return;
+      }
+
       batch(() => {
         dispatch(login({token: response.token}));
         dispatch(userIntro());
@@ -259,7 +272,7 @@ const SigninScreen = ({navigation}) => {
     } finally {
       setIsAppleLoading(false);
     }
-  }, [appleSignupAPI, appleLoginAPI, dispatch]);
+  }, [appleSignupAPI, appleLoginAPI, dispatch, navigation]);
 
   return (
     <KeyboardAwareScrollView contentContainerStyle={styles.screenWrapper}>

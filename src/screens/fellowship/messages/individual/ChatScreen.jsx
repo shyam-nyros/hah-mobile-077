@@ -20,6 +20,7 @@ import CreateMessage from '../../../../components/messages/individualchat/Create
 import ChatMessageBlock from '../../../../components/messages/individualchat/ChatMessageBlock';
 import {useDispatch, useSelector} from 'react-redux';
 import {setPersonalItemClicked} from '../../../../features/messages/messageSlice';
+import {chatAPISlice} from '../../../../features/chat/chatApiSlice';
 import socket from '../../../../socket/socket';
 import {
   setHideMinistryIcon,
@@ -44,6 +45,13 @@ const ChatScreen = ({navigation, route}) => {
   const {currentUserId} = useSelector(state => state.auth);
 
   const [convId, setConvId] = useState(conversationId ? conversationId : null);
+
+  // Only reads what CreateMessage / ChatMessageBlock already fetched
+  const {data: conversation} =
+    chatAPISlice.endpoints.fetchIndividualMessages.useQueryState(
+      {conversationId: convId},
+      {skip: !convId},
+    );
 
   const navigateToPreviousScreen = () => {
     // dispatch to reload the list
@@ -119,6 +127,7 @@ const ChatScreen = ({navigation, route}) => {
               </TouchableOpacity>
               <TouchableOpacity
                 style={tw`flex-row items-center gap-2 pv-2`}
+                disabled={Boolean(conversation?.deleted)}
                 onPress={handleIndividualProfile}>
                 {/* <Image
                   source={require('../../../assets/images/profile2.png')}

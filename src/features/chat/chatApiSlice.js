@@ -221,6 +221,7 @@ export const chatAPISlice = rootApiSlice.injectEndpoints({
           hasMore,
           conversation: response?.conversation[0]?._id,
           blocked: response?.isBlocked,
+          deleted: response?.isDeleted, // the other user deleted their account
           participants: response?.conversation[0]?.participants,
           messageList: response.messages, // Retain only messages in the list
         };

@@ -177,10 +177,12 @@ const IndividualProfileScreen = ({navigation, route}) => {
                 </Text>
               )}
             </TouchableOpacity> */}
-            <ConnectionStatusInfo oppositeUserId={userId} />
+            {!data?.is_deleted && (
+              <ConnectionStatusInfo oppositeUserId={userId} />
+            )}
 
             {/* About Section */}
-            <View>
+            <View style={data?.is_deleted ? tw`hidden` : undefined}>
               <Text style={tw`text-[16px] text-[#040641] font-medium mt-5`}>
                 About
               </Text>

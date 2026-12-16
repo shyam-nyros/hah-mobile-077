@@ -581,6 +581,7 @@ const CreateMessage = ({recepientId, conversationId, onUnblockSuccess}) => {
   };
 
   const isBlocked = conversationData?.blocked;
+  const isDeleted = conversationData?.deleted;
   const canSend =
     (newMessage.trim() || selectedFile) &&
     !sendingMessage &&
@@ -646,7 +647,12 @@ const CreateMessage = ({recepientId, conversationId, onUnblockSuccess}) => {
       <View style={tw`bg-[#fff]`}>
         {renderSelectedFile()}
         <View style={tw`mx-2 flex-row items-center py-3 justify-between`}>
-          {isBlocked ? (
+          {isDeleted ? (
+            <Text
+              style={tw`flex-1 py-2 text-center text-[14px] text-[#040641] opacity-70`}>
+              This account was deleted. You can't send messages to it.
+            </Text>
+          ) : isBlocked ? (
             <TouchableOpacity
               onPress={() => handleUnblock(recepientId)}
               disabled={loadingUnblock}
