@@ -26,7 +26,7 @@ import CommentsCount from '../../../components/feed/CommentsCount';
 import showToast from '../../../utils/toast/showToast';
 import {formatDate} from '../../../utils/formattedDate';
 import CustomVideoPlayer from '../../../utils/videoplayer/CustomVideoPlayer';
-import ShareAppInSocialLinks from '../../../components/feed/ShareAppInSocialLinks';
+import SharePostButton from '../../../components/feed/SharePostButton';
 import VideoPlayer from 'react-native-video-player';
 import videoPostThumbnail from '../../../assets/images/defaults/videothumbnail.png';
 import LibraryVideoPlayer from '../../../utils/videoplayer/LibraryVideoPlayer';
@@ -311,7 +311,10 @@ const PostDetails = ({navigation, route}) => {
                     />
                   </View>
                   <View style={tw`flex-row gap-2 items-center`}>
-                    <ShareAppInSocialLinks />
+                    <SharePostButton
+                      postId={postId}
+                      title={postDetails?.title}
+                    />
                     {/* <Image
                       source={require('../../../assets/images/shareicon.png')}
                       style={tw`w-6 h-6`}

@@ -53,6 +53,18 @@
           android:pathPrefix="/auth/action" />
       </intent-filter>
 
+      <!-- Shared Fellowship post links: hahmobile://__/post/<postId>
+           (opened by the backend's /api/app-link/post/:postId page; handled in AppWrapper.jsx) -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data
+          android:scheme="hahmobile"
+          android:host="__"
+          android:pathPrefix="/post/" />
+      </intent-filter>
+
       <intent-filter android:autoVerify="true">
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />

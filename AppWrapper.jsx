@@ -7,6 +7,16 @@ import TrackPlayer from 'react-native-track-player';
 import FloatingChatIcon from './src/components/ministryassistant/ministryicon';
 import ActivityTracker from './src/components/ActivityTracker';
 import {startPage} from './src/utils/userActivity';
+import {Linking} from 'react-native';
+
+// Shared Fellowship post deep link: hahmobile://__/post/<24-char post id>
+// (sent by the backend's /api/app-link/post/:postId page - see SharePostButton.jsx)
+const POST_DEEP_LINK_REGEX = /^hahmobile:\/\/__\/post\/([a-f0-9]{24})(?:[/?#]|$)/i;
+const getPostIdFromUrl = url => {
+  if (!url) return null;
+  const match = String(url).match(POST_DEEP_LINK_REGEX);
+  return match ? match[1] : null;
+};
 // Firebase email-link (deep link) login is not used in the app right now -
 // its imports and handler below are commented out. The hahmobile://__/auth/action
 // deep link itself stays registered (AndroidManifest.xml / Info.plist): the
@@ -243,6 +253,54 @@ const AppWrapper = () => {
   //   };
   // }, []);
 
+  // Shared post deep links. The post id is held until the navigator is ready
+  // AND the user is logged in (PostDetails lives in the logged-in AppStack),
+  // so a link tapped while logged out opens the post right after login.
+  const pendingPostIdRef = useRef(null);
+  const navReadyRef = useRef(false);
+  const isLoggedInRef = useRef(isLoggedIn);
+  isLoggedInRef.current = isLoggedIn;
+
+  const openPendingPost = () => {
+    const postId = pendingPostIdRef.current;
+    if (!postId || !navReadyRef.current || !isLoggedInRef.current) return;
+    if (!navigationRef.current?.isReady?.()) return;
+    pendingPostIdRef.current = null;
+    navigationRef.current.navigate('App', {
+      screen: 'PostDetails',
+      params: {postId},
+    });
+  };
+
+  const handleIncomingUrl = url => {
+    const postId = getPostIdFromUrl(url);
+    if (!postId) return; // not a post link (e.g. the email /auth/action link)
+    pendingPostIdRef.current = postId;
+    openPendingPost();
+  };
+
+  useEffect(() => {
+    // App opened from a closed state
+    Linking.getInitialURL()
+      .then(handleIncomingUrl)
+      .catch(err => console.log('[AppWrapper] getInitialURL failed:', err?.message));
+    // App already running / in background
+    const subscription = Linking.addEventListener('url', ({url}) =>
+      handleIncomingUrl(url),
+    );
+    return () => subscription.remove();
+    // Mount-only on purpose: the handlers read everything through refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // After login the root stack swaps Auth -> App; give the App stack a moment
+  // to mount before opening a post that was tapped while logged out.
+  useEffect(() => {
+    if (!isLoggedIn || !pendingPostIdRef.current) return;
+    const timer = setTimeout(openPendingPost, 500);
+    return () => clearTimeout(timer);
+  }, [isLoggedIn]);
+
   // Admin "User Analytics" screen tracking (utils/userActivity.js): reports
   // the focused screen whenever it changes. The route key tells a newly opened
   // screen apart from a params update on the same one.
@@ -258,7 +316,11 @@ const AppWrapper = () => {
   return (
     <NavigationContainer
       ref={navigationRef}
-      onReady={trackCurrentScreen}
+      onReady={() => {
+        navReadyRef.current = true;
+        trackCurrentScreen();
+        openPendingPost();
+      }}
       onStateChange={trackCurrentScreen}>
       <ActivityTracker />
       <RootStack isLoggedIn={isLoggedIn} />

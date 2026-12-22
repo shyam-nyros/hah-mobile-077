@@ -14,7 +14,7 @@ import {formatDate} from '../../utils/formattedDate';
 import {useIsFocused, useNavigation} from '@react-navigation/native';
 import CommentsCount from './CommentsCount';
 import LikeUnlikeCount from './LikeUnlikeCount';
-import ShareAppInSocialLinks from './ShareAppInSocialLinks';
+import SharePostButton from './SharePostButton';
 import ReportPostForm from './ReportPost';
 import ReportUserForm from './ReportUser';
 import {useSelector} from 'react-redux';
@@ -227,7 +227,10 @@ const PostItem = ({postInfo, isItemVisible = false}) => {
                     showTheCommentsModal={true}
                   />
                 </View>
-                <ShareAppInSocialLinks />
+                <SharePostButton
+                  postId={postInfo?._id}
+                  title={postInfo?.title}
+                />
               </View>
             </View>
           </View>
