@@ -30,6 +30,7 @@ import {
   useUpdateUserAPIMutation,
 } from '../../features/auth/authApiSlice';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import ShareLibraryButton from '../../components/library/ShareLibraryButton';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import RNFS from 'react-native-fs';
 import FileViewer from 'react-native-file-viewer';
@@ -327,22 +328,25 @@ const BookDetailsScreen = ({route, navigation}) => {
                       <Text style={tw`text-[#0077B6] italic `}>Purchased</Text>
                     )}
                   </Text>
-                  <TouchableOpacity
-                    style={tw`flex-row px-2 py-2 border border-[#0077B6] rounded-3 justify-center items-center`}
-                    onPress={handleBookmarkToggle}>
-                    <Text
-                      style={tw`text-[#0077B6] text-[14px] mr-2 font-medium`}>
-                      Add to Favorites
-                    </Text>
-                    <Image
-                      source={
-                        libraryDetails?.library?.user_bookmarked
-                          ? require('../../assets/images/saveactiveicon.png')
-                          : require('../../assets/images/saveicon.png')
-                      }
-                      style={tw`h-5 w-5`}
-                    />
-                  </TouchableOpacity>
+                  <View style={tw`flex-row items-center`}>
+                    <TouchableOpacity
+                      style={tw`flex-row px-2 py-2 border border-[#0077B6] rounded-3 justify-center items-center`}
+                      onPress={handleBookmarkToggle}>
+                      <Text
+                        style={tw`text-[#0077B6] text-[14px] mr-2 font-medium`}>
+                        Add to Favorites
+                      </Text>
+                      <Image
+                        source={
+                          libraryDetails?.library?.user_bookmarked
+                            ? require('../../assets/images/saveactiveicon.png')
+                            : require('../../assets/images/saveicon.png')
+                        }
+                        style={tw`h-5 w-5`}
+                      />
+                    </TouchableOpacity>
+                    <ShareLibraryButton library={libraryDetails?.library} />
+                  </View>
                 </View>
 
                 <View

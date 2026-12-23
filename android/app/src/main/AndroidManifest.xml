@@ -65,6 +65,18 @@
           android:pathPrefix="/post/" />
       </intent-filter>
 
+      <!-- Shared library item links: hahmobile://__/library/<type>/<libraryId>
+           (opened by the backend's /api/app-link/library/:libraryId page; handled in AppWrapper.jsx) -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data
+          android:scheme="hahmobile"
+          android:host="__"
+          android:pathPrefix="/library/" />
+      </intent-filter>
+
       <intent-filter android:autoVerify="true">
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />

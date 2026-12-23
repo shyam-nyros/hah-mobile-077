@@ -17,6 +17,28 @@ const getPostIdFromUrl = url => {
   const match = String(url).match(POST_DEEP_LINK_REGEX);
   return match ? match[1] : null;
 };
+
+// Shared library item deep link: hahmobile://__/library/<type>/<24-char item id>
+// (sent by the backend's /api/app-link/library/:libraryId page - see ShareLibraryButton.jsx)
+const LIBRARY_DEEP_LINK_REGEX =
+  /^hahmobile:\/\/__\/library\/(ebook|audio|video)\/([a-f0-9]{24})(?:[/?#]|$)/i;
+const LIBRARY_SCREENS = {
+  ebook: 'BookDetails',
+  audio: 'PodcastDetails',
+  video: 'VideoDetails',
+};
+
+// The AppStack screen a shared link points to, or null for any other URL
+const getSharedLinkTarget = url => {
+  const postId = getPostIdFromUrl(url);
+  if (postId) return {screen: 'PostDetails', params: {postId}};
+  const match = url ? String(url).match(LIBRARY_DEEP_LINK_REGEX) : null;
+  if (!match) return null;
+  return {
+    screen: LIBRARY_SCREENS[match[1].toLowerCase()],
+    params: {libraryItemId: match[2]},
+  };
+};
 // Firebase email-link (deep link) login is not used in the app right now -
 // its imports and handler below are commented out. The hahmobile://__/auth/action
 // deep link itself stays registered (AndroidManifest.xml / Info.plist): the
@@ -253,30 +275,27 @@ const AppWrapper = () => {
   //   };
   // }, []);
 
-  // Shared post deep links. The post id is held until the navigator is ready
-  // AND the user is logged in (PostDetails lives in the logged-in AppStack),
-  // so a link tapped while logged out opens the post right after login.
-  const pendingPostIdRef = useRef(null);
+  // Shared post / library deep links. The target is held until the navigator is
+  // ready AND the user is logged in (the details screens live in the logged-in
+  // AppStack), so a link tapped while logged out opens right after login.
+  const pendingLinkRef = useRef(null);
   const navReadyRef = useRef(false);
   const isLoggedInRef = useRef(isLoggedIn);
   isLoggedInRef.current = isLoggedIn;
 
-  const openPendingPost = () => {
-    const postId = pendingPostIdRef.current;
-    if (!postId || !navReadyRef.current || !isLoggedInRef.current) return;
+  const openPendingLink = () => {
+    const target = pendingLinkRef.current;
+    if (!target || !navReadyRef.current || !isLoggedInRef.current) return;
     if (!navigationRef.current?.isReady?.()) return;
-    pendingPostIdRef.current = null;
-    navigationRef.current.navigate('App', {
-      screen: 'PostDetails',
-      params: {postId},
-    });
+    pendingLinkRef.current = null;
+    navigationRef.current.navigate('App', target);
   };
 
   const handleIncomingUrl = url => {
-    const postId = getPostIdFromUrl(url);
-    if (!postId) return; // not a post link (e.g. the email /auth/action link)
-    pendingPostIdRef.current = postId;
-    openPendingPost();
+    const target = getSharedLinkTarget(url);
+    if (!target) return; // not a shared link (e.g. the email /auth/action link)
+    pendingLinkRef.current = target;
+    openPendingLink();
   };
 
   useEffect(() => {
@@ -294,10 +313,10 @@ const AppWrapper = () => {
   }, []);
 
   // After login the root stack swaps Auth -> App; give the App stack a moment
-  // to mount before opening a post that was tapped while logged out.
+  // to mount before opening a link that was tapped while logged out.
   useEffect(() => {
-    if (!isLoggedIn || !pendingPostIdRef.current) return;
-    const timer = setTimeout(openPendingPost, 500);
+    if (!isLoggedIn || !pendingLinkRef.current) return;
+    const timer = setTimeout(openPendingLink, 500);
     return () => clearTimeout(timer);
   }, [isLoggedIn]);
 
@@ -319,7 +338,7 @@ const AppWrapper = () => {
       onReady={() => {
         navReadyRef.current = true;
         trackCurrentScreen();
-        openPendingPost();
+        openPendingLink();
       }}
       onStateChange={trackCurrentScreen}>
       <ActivityTracker />
