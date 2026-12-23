@@ -8,8 +8,6 @@ import {API_BASE_URL} from '../../store/rootApiSlice';
 // which shows a preview card in WhatsApp etc. and opens this post in the app
 // (hahmobile://__/post/<id>) - or the store for the receiver's platform if the
 // app isn't installed. Deep-link handling lives in AppWrapper.jsx.
-//
-// The leader profile still uses ShareAppInSocialLinks (store links only).
 export const getPostShareUrl = postId =>
   `${API_BASE_URL}/api/app-link/post/${postId}`;
 

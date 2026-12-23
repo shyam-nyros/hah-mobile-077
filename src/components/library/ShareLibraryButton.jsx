@@ -42,7 +42,8 @@ const ShareLibraryButton = ({library}) => {
       style={tw`ml-2 p-2 border border-[#0077B6] rounded-3 justify-center items-center`}>
       <Image
         source={require('../../assets/images/shareicon.png')}
-        style={tw`h-5 w-5`}
+        // the icon file is white (made for the dark feed cards)
+        style={[tw`h-5 w-5`, {tintColor: '#0077B6'}]}
       />
     </TouchableOpacity>
   );

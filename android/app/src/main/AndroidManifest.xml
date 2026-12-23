@@ -77,6 +77,42 @@
           android:pathPrefix="/library/" />
       </intent-filter>
 
+      <!-- Shared leader profile links: hahmobile://__/leader/<leaderId>
+           (opened by the backend's /api/app-link/leader/:leaderId page; handled in AppWrapper.jsx) -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data
+          android:scheme="hahmobile"
+          android:host="__"
+          android:pathPrefix="/leader/" />
+      </intent-filter>
+
+      <!-- Shared live church links: hahmobile://__/live-church/<liveChurchId>/<churchId>
+           (opened by the backend's /api/app-link/live-church/:liveChurchId page; handled in AppWrapper.jsx) -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data
+          android:scheme="hahmobile"
+          android:host="__"
+          android:pathPrefix="/live-church/" />
+      </intent-filter>
+
+      <!-- Shared give project links: hahmobile://__/give/<giveProjectId>
+           (opened by the backend's /api/app-link/give/:giveProjectId page; handled in AppWrapper.jsx) -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data
+          android:scheme="hahmobile"
+          android:host="__"
+          android:pathPrefix="/give/" />
+      </intent-filter>
+
       <intent-filter android:autoVerify="true">
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />

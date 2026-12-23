@@ -28,10 +28,40 @@ const LIBRARY_SCREENS = {
   video: 'VideoDetails',
 };
 
+// Shared leader profile deep link: hahmobile://__/leader/<24-char leader id>
+// (sent by the backend's /api/app-link/leader/:leaderId page - see ShareLeaderButton.jsx)
+const LEADER_DEEP_LINK_REGEX =
+  /^hahmobile:\/\/__\/leader\/([a-f0-9]{24})(?:[/?#]|$)/i;
+
+// Shared live church deep link: hahmobile://__/live-church/<live church id>/<church or organization id>
+// (sent by the backend's /api/app-link/live-church/:liveChurchId page - see ShareLiveChurchButton.jsx)
+const LIVE_CHURCH_DEEP_LINK_REGEX =
+  /^hahmobile:\/\/__\/live-church\/([a-f0-9]{24})(?:\/([a-f0-9]{24}))?(?:[/?#]|$)/i;
+
+// Shared give project deep link: hahmobile://__/give/<24-char project id>
+// (sent by the backend's /api/app-link/give/:giveProjectId page - see ShareGiveButton.jsx)
+const GIVE_DEEP_LINK_REGEX =
+  /^hahmobile:\/\/__\/give\/([a-f0-9]{24})(?:[/?#]|$)/i;
+
 // The AppStack screen a shared link points to, or null for any other URL
 const getSharedLinkTarget = url => {
   const postId = getPostIdFromUrl(url);
   if (postId) return {screen: 'PostDetails', params: {postId}};
+  const leaderMatch = url ? String(url).match(LEADER_DEEP_LINK_REGEX) : null;
+  if (leaderMatch) {
+    return {screen: 'LeaderProfile', params: {leaderId: leaderMatch[1]}};
+  }
+  const liveMatch = url ? String(url).match(LIVE_CHURCH_DEEP_LINK_REGEX) : null;
+  if (liveMatch) {
+    return {
+      screen: 'LiveChurchDetails',
+      params: {liveChurchId: liveMatch[1], churchId: liveMatch[2]},
+    };
+  }
+  const giveMatch = url ? String(url).match(GIVE_DEEP_LINK_REGEX) : null;
+  if (giveMatch) {
+    return {screen: 'GiveDetails', params: {giveProjectId: giveMatch[1]}};
+  }
   const match = url ? String(url).match(LIBRARY_DEEP_LINK_REGEX) : null;
   if (!match) return null;
   return {
@@ -275,7 +305,7 @@ const AppWrapper = () => {
   //   };
   // }, []);
 
-  // Shared post / library deep links. The target is held until the navigator is
+  // Shared content deep links (post, library, leader, live church, give). The target is held until the navigator is
   // ready AND the user is logged in (the details screens live in the logged-in
   // AppStack), so a link tapped while logged out opens right after login.
   const pendingLinkRef = useRef(null);

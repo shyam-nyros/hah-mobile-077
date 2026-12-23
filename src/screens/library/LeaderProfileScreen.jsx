@@ -29,7 +29,7 @@ import {
 } from '../../features/auth/authApiSlice';
 
 import LoadingSpinner from '../../components/LoadingSpinner';
-import ShareAppInSocialLinks from '../../components/feed/ShareAppInSocialLinks';
+import ShareLeaderButton from '../../components/library/ShareLeaderButton';
 
 
 const LeaderProfileScreen = ({route, navigation}) => {
@@ -554,10 +554,7 @@ const LeaderProfileScreen = ({route, navigation}) => {
                         style={tw`w-4 h-4`}
                       />
                     </TouchableOpacity> */}
-                    <View
-                      style={tw`w-10 h-7 border-[#0077B6] border-[1px] rounded-[8px] flex-row items-center justify-center`}>
-                      <ShareAppInSocialLinks leader={true} />
-                    </View>
+                    <ShareLeaderButton leader={leaderDetails} />
                   </View>
                 </View>
               </View>

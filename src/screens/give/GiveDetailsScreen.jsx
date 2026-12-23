@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import tw from 'twrnc';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import ShareGiveButton from '../../components/give/ShareGiveButton';
 import {useGiveProjectDetailsAPIQuery} from '../../features/give/giveApiSlice';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 
@@ -76,15 +77,18 @@ const GiveDetailsScreen = ({navigation, route}) => {
     <>
       {/* Header */}
       <SafeAreaView style={tw`bg-[#0077B6]`}>
-        <TouchableOpacity onPress={navigateToPreviousScreen}>
-          <View style={tw`mx-2 flex-row py-4 items-center`}>
-            <Image
-              source={require('../../assets/images/chevronlefticon.png')}
-              style={tw`w-[26px] h-[26px]`}
-            />
-            <Text style={tw`text-xl text-[#fff] font-medium ml-2`}>Give</Text>
-          </View>
-        </TouchableOpacity>
+        <View style={tw`flex-row justify-between items-center`}>
+          <TouchableOpacity onPress={navigateToPreviousScreen}>
+            <View style={tw`mx-2 flex-row py-4 items-center`}>
+              <Image
+                source={require('../../assets/images/chevronlefticon.png')}
+                style={tw`w-[26px] h-[26px]`}
+              />
+              <Text style={tw`text-xl text-[#fff] font-medium ml-2`}>Give</Text>
+            </View>
+          </TouchableOpacity>
+          <ShareGiveButton giveProject={giveProjectDetails} />
+        </View>
       </SafeAreaView>
       <ScrollView style={tw`bg-white`}>
         <View style={tw`mx-4 mt-4`}>

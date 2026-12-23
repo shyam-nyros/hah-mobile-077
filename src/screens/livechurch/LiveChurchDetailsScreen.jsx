@@ -21,6 +21,7 @@ import ScheduleTab from '../../components/livechurch/ScheduleTab';
 import EventsTab from '../../components/livechurch/EventsTab';
 import GiveTab from '../../components/livechurch/GiveTab';
 import AboutTab from '../../components/livechurch/AboutTab';
+import ShareLiveChurchButton from '../../components/livechurch/ShareLiveChurchButton';
 import {useLiveChurchDetailsAPIQuery} from '../../features/livechurches/liveChurchAPiSlice';
 import {setLiveChurchDetails, setLiveChurchNotStarted, setLiveChurchStarted} from '../../features/livechurches/liveChurchSlice';
 import {useDispatch, useSelector} from 'react-redux';
@@ -256,6 +257,13 @@ const LiveChurchDetailsScreen = ({route, navigation}) => {
                     style={tw`text-[16px] text-[#040641] font-semibold flex-1 mr-3`}>
                     {liveChurchDetails?.liveChurch?.church?.name}
                   </Text>
+                  <ShareLiveChurchButton
+                    liveChurch={liveChurchDetails?.liveChurch?.liveChurch}
+                    hostName={
+                      liveChurchDetails?.liveChurch?.church?.name ||
+                      liveChurchDetails?.liveChurch?.organization?.name
+                    }
+                  />
                   <TouchableOpacity
                     onPress={isAlreadyFollowed ? handleUnfollow : handleFollow}
                     disabled={followLoading}
